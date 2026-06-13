@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSense AI - Threat Investigation Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- Login Overlay -->
+    <div id="login-overlay" class="login-overlay">
+        <div class="login-card">
+            <div class="logo-section">
+                <h1>CyberSense<span>AI</span></h1>
+                <p>Advanced Threat Investigation Platform</p>
+            </div>
+            <div id="login-error" class="login-error">Invalid credentials</div>
+            
+            <div id="login-form-container">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="admin" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="••••••••">
+                </div>
+                <button id="btn-login" class="btn-primary">Authenticate</button>
+                <div class="switch-mode">
+                    New operative? <a href="#" id="link-register">Request Access</a>
+                </div>
+            </div>
+
+            <div id="register-form-container" class="hidden">
+                <div class="form-group">
+                    <label for="reg-username">Choose Username</label>
+                    <input type="text" id="reg-username" placeholder="New Username" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Create Password</label>
+                    <input type="password" id="reg-password" placeholder="Min 6 characters">
+                </div>
+                <button id="btn-register" class="btn-primary">Provision Account</button>
+                <div class="switch-mode">
+                    Already an operative? <a href="#" id="link-login">Return to Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-container" class="app-container locked">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>CyberSense<span>AI</span></h2>
+            </div>
+            <ul class="nav-links">
+                <li class="active"><a href="#" id="nav-dashboard"><span class="nav-icon">📊</span> Dashboard Overview</a></li>
+                <li><a href="#" id="nav-chat"><span class="nav-icon">🤖</span> AI Investigator</a></li>
+                <li><a href="#" id="nav-history"><span class="nav-icon">🕰️</span> Threat History</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="user-avatar">A</div>
+                    <div class="user-name" id="user-display-name">Admin</div>
+                </div>
+                <button id="btn-logout" class="btn-logout">Terminate Session</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="view active">
+                <header>
+                    <h1>Security Operations Dashboard</h1>
+                    <p>Real-time analytics and threat intelligence monitoring.</p>
+                </header>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <h3>Total Investigations</h3>
+                        <p id="stat-total" class="stat-value">0</p>
+                    </div>
+                    <div class="stat-card critical">
+                        <div class="stat-icon">🔴</div>
+                        <h3>Critical Threats</h3>
+                        <p id="stat-critical" class="stat-value">0</p>
+                    </div>
+                    <div class="stat-card high">
+                        <div class="stat-icon">🟠</div>
+                        <h3>High Severity</h3>
+                        <p id="stat-high" class="stat-value">0</p>
+                    </div>
+                    <div class="stat-card medium">
+                        <div class="stat-icon">🟡</div>
+                        <h3>Medium Severity</h3>
+                        <p id="stat-medium" class="stat-value">0</p>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-box">
+                        <h3>Threat Vector Distribution</h3>
+                        <div style="height: 250px;">
+                            <canvas id="threatChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-box">
+                        <h3>Severity Breakdown</h3>
+                        <div style="height: 250px;">
+                            <canvas id="severityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulated Live Monitor -->
+                <div class="live-monitor-section">
+                    <div class="live-monitor-header">
+                        <div id="live-dot" class="live-dot"></div>
+                        <h3>Global Threat Feed (Simulated SIEM integration)</h3>
+                    </div>
+                    <div class="live-feed-list" id="live-feed-list">
+                        <!-- Populated via JS -->
+                        <div style="padding: 20px; text-align: center; color: var(--text-muted); font-style: italic;">
+                            Connecting to sensor network... waiting for events.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chat View -->
+            <section id="view-chat" class="view">
+                <header>
+                    <h1>AI Investigator Assistant</h1>
+                    <p>Paste raw logs, SIEM alerts, or describe anomalous network behavior.</p>
+                </header>
+                
+                <div class="chat-layout">
+                    <div class="chat-container">
+                        <div class="messages" id="chat-messages">
+                            <div class="message bot">
+                                <p>System initialized. I am your <strong>CyberSense AI Agent</strong>.<br>Paste a firewall log, IDS alert, or describe an incident you'd like me to analyze.</p>
+                            </div>
+                        </div>
+                        
+                        <div id="typing-indicator" class="typing-indicator">
+                            <span></span><span></span><span></span>
+                        </div>
+                        
+                        <div id="follow-up-prompts" class="follow-up-prompts hidden">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <div class="input-area">
+                            <input type="text" id="chat-input" placeholder="E.g., Failed password for root from 192.168.1.45 port 22..." autocomplete="off"/>
+                            <button id="send-btn">Analyze Threat</button>
+                        </div>
+                    </div>
+                    
+                    <div class="prediction-panel" id="prediction-panel">
+                        <h2>Telemetry Analysis</h2>
+                        
+                        <div class="result-placeholder" id="result-placeholder">
+                            Awaiting data input...
+                        </div>
+                        
+                        <div class="result-content hidden" id="result-content">
+                            <div class="badge" id="res-badge">Unknown</div>
+                            <h3 id="res-attack">Detecting...</h3>
+                            
+                            <div class="confidence-meter">
+                                <div class="confidence-label">
+                                    <span>AI Confidence Score</span>
+                                    <span id="res-confidence-val">0%</span>
+                                </div>
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" id="res-confidence-fill"></div>
+                                </div>
+                            </div>
+                            
+                            <h4>🔍 Extracted Indicators:</h4>
+                            <ul id="res-indicators" style="margin-left: 20px; margin-bottom: 15px; font-size: 13px; color: var(--text-secondary);">
+                                <!-- Indicators list -->
+                            </ul>
+                            
+                            <p id="res-desc">Description here.</p>
+                            
+                            <h4>🛡️ Mitigation Steps:</h4>
+                            <p id="res-mitigation">Steps here.</p>
+                            
+                            <div class="prob-distribution" id="prob-distribution">
+                                <h4>Probability Distribution</h4>
+                                <div id="prob-list">
+                                    <!-- Bars -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History View -->
+            <section id="view-history" class="view">
+                <header>
+                    <h1>Investigation Ledger</h1>
+                    <p>Historical record of your AI-assisted threat analyses.</p>
+                </header>
+                
+                <div class="table-container">
+                    <table id="history-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Telemetry / Query</th>
+                                <th>AI Classification</th>
+                                <th>Confidence</th>
+                                <th>Severity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Dynamic Content -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
